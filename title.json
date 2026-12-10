@@ -1,0 +1,57 @@
+{
+  "name": "Super Smash Bros. Melee",
+  "disc_id": "GALE01",
+  "revision": 2,
+  "disc_size": 1459978240,
+  "disc_sha256": "0de05981a34156b9cedcef73c73d4244ac05cf6149ab3c9cfed917698819e464",
+  "dol_sha256": "dc21504513424350bda17a7c65e82371b45112a5dfc1e9f2749a8b7ab0eff646",
+  "annotation_repository": "https://github.com/doldecomp/melee",
+  "annotation_commit": "cf1955f4cc84b60289d83509cea5031749318946",
+  "annotation_config": "config/GALE01/config.yml",
+  "annotation_overlay": true,
+  "boot_route": "real-reset-ipl-retail-apploader-dol",
+  "application": {
+    "executable": "Super Smash Bros Melee",
+    "profile_name": "Super Smash Bros Melee",
+    "receipt": "integrated-title/build.json",
+    "players": 4,
+    "widescreen": false,
+    "native_fps": 60,
+    "internal_scale": 1,
+    "interpolation_fps": 120
+  },
+  "build": {
+    "recipe": "function-native",
+    "rel_archives": [],
+    "function_arguments": [
+      "function_native.replay_pad_read",
+      "function_native.os_link",
+      "function_native.os_unlink",
+      "function_native.timebase_wait",
+      "function_native.wait_digest",
+      "function_native.clock_digest",
+      "function_native.thread_save",
+      "function_native.thread_rfi"
+    ],
+    "selections": {
+      "function_stack_spans": true,
+      "service_stack": "native-memory",
+      "memory_cache": "visible",
+      "gx_copies": "gpu-owned",
+      "gx_frame_packets": true,
+      "gx_one_copy": true,
+      "persistent_geometry": true
+    }
+  },
+  "rel_count": 0,
+  "function_native": {
+    "replay_pad_read": "0x8034da00",
+    "os_link": "0",
+    "os_unlink": "0",
+    "timebase_wait": "0",
+    "wait_digest": "0",
+    "clock_digest": "0",
+    "thread_save": "0x8034b12c",
+    "thread_rfi": "0x80345248"
+  }
+}

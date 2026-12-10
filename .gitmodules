@@ -1,0 +1,6 @@
+[submodule "gcnllr"]
+	path = gcnllr
+	url = https://github.com/mstan/gcnllr.git
+[submodule "third_party/melee"]
+	path = third_party/melee
+	url = https://github.com/doldecomp/melee.git
