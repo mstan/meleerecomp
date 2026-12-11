@@ -18,7 +18,8 @@
     "widescreen": true,
     "native_fps": 60,
     "internal_scale": 1,
-    "interpolation_fps": 120
+    "interpolation_fps": 120,
+    "pipeline_manifest": "shaders/pipelines.json"
   },
   "build": {
     "recipe": "function-native",
