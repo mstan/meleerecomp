@@ -17,10 +17,11 @@ Open `WORK/launcher/Super Smash Bros Melee.exe`, select the original disc/IPL in
 the normal launcher and press Play. Player packages contain compiled game code;
 they do not require a compiler or a first-run build flow.
 
-First-pass stand-up uses the original4:3 view and native1x internal resolution.
-The existing shared frame interpolation offers the native60fps choice and
-120fps presentation. Widescreen is deferred. See STATUS.md for the three mode
-checks and their actual validation state.
+Presentation uses native1x internal resolution. The existing shared frame
+interpolation offers the native60fps choice and120fps presentation. Adaptive
+widescreen defaults to Fit to screen; fixed16:9,21:9,32:9 and original-aspect Off
+are available in Mods. Title-owned camera and HUD bindings use the shared
+presentation API. See STATUS.md for the current validation state.
 
 The pinned [doldecomp/melee](https://github.com/doldecomp/melee) submodule supplies
 structural annotations. The shared importer validates the original executable

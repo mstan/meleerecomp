@@ -15,13 +15,17 @@
     "profile_name": "Super Smash Bros Melee",
     "receipt": "integrated-title/build.json",
     "players": 4,
-    "widescreen": false,
+    "widescreen": true,
     "native_fps": 60,
     "internal_scale": 1,
     "interpolation_fps": 120
   },
   "build": {
     "recipe": "function-native",
+    "hooks": "runtime/hooks.py",
+    "sources": {
+      "DR_NATIVE_TITLE_HUD_SOURCE": "runtime/widescreen.c"
+    },
     "rel_archives": [],
     "function_arguments": [
       "function_native.replay_pad_read",

@@ -14,8 +14,11 @@ symbol names and source mappings do not alone prove matching C implementations.
 Never commit images, firmware, generated guest code, saves, captures or databases.
 
 First-pass scope: one match/stage each in Adventure, Classic and Versus. Native
-1x resolution and existing frame interpolation are included. Fit to screen and
-all widescreen work are explicitly deferred for this stand-up.
+1x resolution and existing frame interpolation are included. The approved
+closeout adds adaptive Fit to screen (default), fixed 16:9/21:9/32:9 and original
+aspect Off, including anchored HUD, menus, pause and transitions. Finish music,
+individual mode/presentation acceptance, clean-clone build and private release
+before starting the separately approved shared shader-preparation work.
 
 Use existing native implementations wherever supported. New native replacements
 are reserved for Fable. Missing emulation and correctness support may be fixed in
