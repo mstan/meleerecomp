@@ -10,6 +10,7 @@ enum {
     STAGE_TRIGGER = 0x804d6ca0, STAGE_HOVER = 0x804d6cae,
     STAGE_LOADING = 0x804d6caf, STAGE_MARKERS = 0x8049e6c8 + 0x280,
     STAGE_ICON_SIZE = 64 * 56, STAGE_NAME_SIZE = 224 * 56 / 2,
+    EXTRA_NAME_WIDTH = 216, EXTRA_NAME_SIZE = EXTRA_NAME_WIDTH * 56 / 2,
     STAGE_RACE = 82, STAGE_SNAG = 83,
 };
 
@@ -43,8 +44,8 @@ static struct {
         u8 state, hidden, child_hidden, tlut_no, frame;
         u32 texture, image, icon_data, palette_data, format;
         StagePixels original;
-        u32 name_data;
-        u8 name[STAGE_NAME_SIZE];
+        u32 name_image, name_data;
+        u8 name[EXTRA_NAME_SIZE];
     } slots[30];
 } stage_page;
 
@@ -208,7 +209,10 @@ static void stage_toggle(DrNativeCpu* cpu) {
             } else if (choice<25) data=&stage_portraits[choice];
             else { stage_thumbnail(&picture,choice); data=&picture; }
         } else if (stage_page.slots[i].name_data) {
-            stage_write(cpu,stage_page.slots[i].name_data,stage_page.slots[i].name,STAGE_NAME_SIZE);
+            const u32 desc=stage_page.slots[i].name_image, data=stage_page.slots[i].name_data;
+            stage_write(cpu,data+STAGE_NAME_SIZE-EXTRA_NAME_SIZE,stage_page.slots[i].name,EXTRA_NAME_SIZE);
+            dr_native_store32(cpu,desc,data,cpu->work);
+            dr_native_store16(cpu,desc+4,224,cpu->work);
         }
         stage_write(cpu,word(cpu,image),data->ci8,stage_icon_size(i));
         stage_write(cpu,word(cpu,tlut),data->palette,512);
@@ -280,19 +284,26 @@ void melee_stage_name(DrNativeCpu* cpu, u32 gobj) {
     if (word(cpu,image+4)!=0x00e00038 || word(cpu,image+8)!=0 || !valid(cpu,data,STAGE_NAME_SIZE)) return;
     const u32 choice=stage_slots[slot];
     const char* lines[]={choice==25 ? "RACE TO" : choice==26 ? "SNAG" : "TARGET TEST",stage_choices[choice].name};
+    /* The game caches the I4 name at its original address. Use a distinct
+     * aligned view one tile narrower inside the same allocation so switching
+     * pages can never bind the other page's cached name at the same slot. */
+    const u32 extra=data+STAGE_NAME_SIZE-EXTRA_NAME_SIZE;
+    stage_page.slots[slot].name_image=image;
     stage_page.slots[slot].name_data=data;
-    stage_read(cpu,data,stage_page.slots[slot].name,STAGE_NAME_SIZE);
-    u8 pixels[STAGE_NAME_SIZE]={0};
+    stage_read(cpu,extra,stage_page.slots[slot].name,EXTRA_NAME_SIZE);
+    u8 pixels[EXTRA_NAME_SIZE]={0};
     for (int line=0;line<2;++line) {
         const int n=(int)strlen(lines[line]);
         const int pitch=n>12 ? 13 : 15;
         for (int x=0;x<pitch*n;++x) for (int y=0;y<18;++y) {
-            int u=x+(224-pitch*n)/2, v=10+y+line*23;
+            int u=x+(EXTRA_NAME_WIDTH-pitch*n)/2, v=10+y+line*23;
             int a=melee_letter(lines[line][x/pitch],(x%pitch)*16/(pitch-2),y*20/18)>>4;
-            pixels[((v/8)*28+u/8)*32+(v%8)*4+(u%8)/2]|=(u8)(a<<(u%2 ? 0 : 4));
+            pixels[((v/8)*(EXTRA_NAME_WIDTH/8)+u/8)*32+(v%8)*4+(u%8)/2]|=(u8)(a<<(u%2 ? 0 : 4));
         }
     }
-    stage_write(cpu,data,pixels,STAGE_NAME_SIZE);
+    stage_write(cpu,extra,pixels,EXTRA_NAME_SIZE);
+    dr_native_store32(cpu,image,extra,cpu->work);
+    dr_native_store16(cpu,image+4,EXTRA_NAME_WIDTH,cpu->work);
 }
 
 void melee_stage_preview(DrNativeCpu* cpu, u32 gobj) {
