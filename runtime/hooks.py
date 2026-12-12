@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Melee v1.02 presentation bindings; reusable hook machinery lives in gcnllr."""
+"""Melee v1.02 title bindings; reusable hook machinery lives in gcnllr."""
 from native_hook_codegen import wrap_bodies
 
 
@@ -12,8 +12,25 @@ def scope(begin):
     )
 
 
+def selection_access(mod_id, callers):
+    # At a normal return the original function has restored LR. Restrict the
+    # override to selection callers, leaving progression and save queries alone.
+    matches = " || ".join(f"cpu->lr == 0x{pc:08X}u" for pc in callers)
+    return ("", "extern int gcnllr_title_mod_enabled(const char*); "
+            f'if (({matches}) && gcnllr_title_mod_enabled("{mod_id}")) cpu->gpr[3] = 1;')
+
+
 def after_dol(output, profile, options):
     wrap_bodies(output, {
+        # gm_IsCKindUnlocked: mncharsel layout, portraits, restored selections
+        # and tournament picks. Do not fake the all-unlocked achievement.
+        "0x80164840": selection_access("title.all-fighters", (
+            0x802645FC, 0x80264808, 0x80264AD4, 0x80264EC4,
+            0x80193790, 0x8019E248, 0x8019E384)),
+        # gm_80164430: mnStageSel, RandomStageSwitch eligibility and tournament.
+        # gm_IsStageUnlocked actually reads the player's random-stage preferences.
+        "0x80164430": selection_access("title.all-vs-stages", (
+            0x8025AD7C, 0x80164368, 0x8018F4C0)),
         # Use the completed matrix at the actual GPU upload boundary.
         "0x803412BC": (
             "    extern void melee_widescreen_projection_upload(DrNativeCpu*, u32, u32);\n"

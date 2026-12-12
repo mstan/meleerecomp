@@ -15,6 +15,18 @@
     "profile_name": "Super Smash Bros Melee",
     "receipt": "integrated-title/build.json",
     "players": 4,
+    "mods": [
+      {
+        "id": "title.all-fighters",
+        "name": "Unlock all characters",
+        "description": "Choose any of the 25 regular fighters, even on a fresh save. Turn off to use your earned roster."
+      },
+      {
+        "id": "title.all-vs-stages",
+        "name": "Unlock all VS stages",
+        "description": "Choose any of the 29 VS stages, even on a fresh save. Turn off to use your earned stages."
+      }
+    ],
     "widescreen": true,
     "native_fps": 60,
     "internal_scale": 1,
