@@ -27,6 +27,21 @@ def after_dol(output, profile, options):
         "0x80368608": scope("melee_widescreen_camera_begin"),
         # Transparent joints are drawn later by the camera's sorted Z list.
         "0x803743B8": scope("melee_widescreen_joint_begin"),
+        # ifMagnify_802FB73C(player, dir, out): the gameplay edge stays; a
+        # bubble outside the wide picture takes the wide rectangle's height.
+        # A continuation re-entry has no arguments and changes nothing.
+        "0x802FB73C": (
+            "    const u32 melee_edge_dir = cpu->continue_pc ? 0 : cpu->gpr[4];\n"
+            "    const u32 melee_edge_out = cpu->continue_pc ? 0 : cpu->gpr[5];",
+            "extern void melee_widescreen_magnify_edge(DrNativeCpu*, u32, u32); "
+            "melee_widescreen_magnify_edge(cpu, melee_edge_dir, melee_edge_out);"),
+        # ftLib_UpdateScreenVisibility(gobj): only its draw/cull result widens.
+        # A continuation re-entry keeps the fighter in r31 (nonvolatile 17).
+        "0x80086A8C": (
+            "    const u32 melee_visibility_gobj = cpu->continue_pc ? 0 : cpu->gpr[3];\n"
+            "    const u32 melee_visibility_fighter = cpu->continue_pc ? cpu->nonvolatile_gpr[17] : 0;",
+            "extern void melee_widescreen_fighter_visibility(DrNativeCpu*, u32, u32); "
+            "melee_widescreen_fighter_visibility(cpu, melee_visibility_gobj, melee_visibility_fighter);"),
     })
 
 
