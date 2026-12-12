@@ -256,9 +256,13 @@ static void roster_start(DrNativeCpu* cpu,u32 root) {
         roster.state[i]=roster_byte(cpu,icon+2);
         roster.hidden[i]=!!(word(cpu,roster.joint[i]+20)&16);
     }
+    /* Keep fighter and gallery IDs stable. Giga Bowser leads the row,
+     * followed by the two Wire Frames and the two Hands. */
+    static const u8 cell_by_pick[]={1,2,3,4,0};
     for(unsigned i=0;i<5;i++){
+        const u8 cell=cell_by_pick[i];
         /* Before Luigi is earned, Pikachu occupies the third cell. */
-        roster.slot[i]=(i==2 && !roster.state[2])?19:i;
+        roster.slot[i]=(cell==2 && !roster.state[2])?19:cell;
         roster.sound[i]=word(cpu,R_ICONS+28*roster.slot[i]+8);
     }
 }
