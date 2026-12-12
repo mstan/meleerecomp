@@ -98,7 +98,7 @@ static struct {
     u32 sound[5], first_x;
     int page;
     RosterTexture grid[5], panel[4];
-    u8 selected[4], returning[4], previous[4];
+    u8 selected[4], returning[4], previous[4], entry[4];
 } roster;
 static void roster_hide(DrNativeCpu* cpu,u32 j,int hide) {
     if(!j)return;
@@ -223,6 +223,7 @@ void melee_roster_return(DrNativeCpu* cpu) {
         if(roster.selected[i] && roster_byte(cpu,player)==roster_ids[roster.selected[i]-1]){
             roster_set(cpu,player,33);
             roster_set(cpu,player+3,0);
+            roster_set(cpu,player+12,(roster_byte(cpu,player+12)&~0x40)|roster.entry[i]);
         }
         roster.selected[i]=0;
     }
@@ -290,6 +291,15 @@ void melee_roster_leave(DrNativeCpu* cpu) {
     if(!roster.active)return;
     if(roster.page)roster_page(cpu,0);
     for(unsigned p=0;p<4;p++){
+        /* PlayerInitData.xC_b1 requests the regular VS entrance animation.
+         * Use Multi-Man Melee's direct spawn for the bonus models. Only
+         * change the outgoing VS copy after selection is committed. */
+        if(roster.selected[p] && roster_byte(cpu,0x804d6cf6)==1){
+            u32 flags=R_CSS+0x70+p*36+12;
+            u8 original=roster_byte(cpu,flags);
+            roster.entry[p]=original&0x40;
+            roster_set(cpu,flags,original&~0x40);
+        }
         roster_restore(cpu,&roster.panel[p]);
         roster.previous[p]=roster.returning[p]=0;
     }
