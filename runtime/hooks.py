@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Melee v1.02 title bindings; reusable hook machinery lives in gcnllr."""
 from native_hook_codegen import wrap_bodies
+from pathlib import Path
+import runpy
 
 
 def scope(begin):
@@ -21,7 +23,42 @@ def selection_access(mod_id, callers):
 
 
 def after_dol(output, profile, options):
+    stage_hooks = runpy.run_path(str(Path(__file__).with_name("stage_hooks.py")))["stage_hooks"]
+
+    def call(name):
+        return (f"    extern void melee_roster_{name}(DrNativeCpu*);\n"
+                f"    if (!cpu->continue_pc) melee_roster_{name}(cpu);", "")
+
+    def hand(port):
+        return (
+            "    extern u32 melee_hand_input(DrNativeCpu*,u32,u32);\n"
+            f"    const u32 previous_pad = cpu->continue_pc ? 0 : melee_hand_input(cpu,cpu->gpr[3],{port});",
+            "extern void melee_hand_restore(DrNativeCpu*,u32,u32); "
+            f"if (previous_pad) melee_hand_restore(cpu,previous_pad,{port});")
+
     wrap_bodies(output, {
+        **stage_hooks(),
+        "0x8022DD38": call("gallery"),
+        "0x8026688C": call("enter"),
+        "0x802669F4": call("frame"),
+        # Borrow the menu's stock SIS label during a draw only. Preserve
+        # the original buffer for name tags and the following frame.
+        "0x803A84BC": (
+            "    extern u32 melee_roster_label(DrNativeCpu*,u32);\n"
+            "    const u32 label=cpu->continue_pc ? 0 : melee_roster_label(cpu,cpu->gpr[3]);",
+            "extern void melee_label_restore(DrNativeCpu*,u32); "
+            "if(label)melee_label_restore(cpu,label);"),
+        "0x80168C5C": (
+            "    extern int melee_roster_bonus_sound(void);\n"
+            "    if(!cpu->continue_pc && melee_roster_bonus_sound())return;", ""),
+        "0x80266D70": call("leave"),
+        "0x80150894": hand(2),
+        "0x80156AD8": hand(3),
+        # Bosses have no results models or permanent VS stat slots.
+        "0x801B15C8": ("    extern int melee_roster_result(DrNativeCpu*);\n"
+                       "    if (!cpu->continue_pc && melee_roster_result(cpu)) return;", ""),
+        "0x801B14A0": call("return"),
+        "0x801A55EC": call("reset"),
         # gm_IsCKindUnlocked: mncharsel layout, portraits, restored selections
         # and tournament picks. Do not fake the all-unlocked achievement.
         "0x80164840": selection_access("title.all-fighters", (

@@ -4,6 +4,8 @@
 #include "backend/native_function_abi.h"
 #include "gcnllr/native_ui_view.h"
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 enum {
     CURRENT_COBJ = 0x804d765c,
@@ -430,3 +432,5 @@ u32 melee_widescreen_joint_begin(DrNativeCpu* cpu, u32 jobj) {
             return edge_arrow_scope(cpu, cobj, i, position);
     return dr_native_ui_view_begin(cpu, expansion(), anchored ? anchor(cpu, cobj, position) : 0.f);
 }
+
+#include "extra_roster.inc"
