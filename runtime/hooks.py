@@ -38,6 +38,14 @@ def after_dol(output, profile, options):
 
     wrap_bodies(output, {
         **stage_hooks(),
+        # Ground_801C5878 must pick and load a trophy for stage_info.x6E4.
+        # In VS it would store -1, leaving one of the three drops model-less.
+        "0x8016B498": ("", "extern int melee_stage_vs_snag(DrNativeCpu*); "
+                       "if (cpu->lr == 0x801C5894u && melee_stage_vs_snag(cpu)) cpu->gpr[3] = 1;"),
+        # Only suppress grFigureGet's award and 1P completion branch. Keep
+        # the original item renderer, basket collisions and VS match rules.
+        "0x80219C50": ("", "extern int melee_stage_vs_snag(DrNativeCpu*); "
+                       "if (cpu->lr == 0x80219A5Cu && melee_stage_vs_snag(cpu)) cpu->gpr[3] = 0;"),
         "0x8022DD38": call("gallery"),
         "0x8026688C": call("enter"),
         "0x802669F4": call("frame"),

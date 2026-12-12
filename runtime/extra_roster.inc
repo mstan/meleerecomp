@@ -134,12 +134,12 @@ static u32 roster_rgb(int pick,int x,int y,int w,int h,int door) {
     unsigned col=x*160/w;
     unsigned color=0x040414;
     if(src){const u8* p=src+3*(row*160+col);color=((u32)p[0]<<16)|(p[1]<<8)|p[2];}
-    int sy=pick<2?36:45;
+    int sy=pick<2?33:42;
     if(!door && y>=sy){
         color=0x210505;
         const int height=9, top=sy+1;
         const char* name=roster_names[pick];
-        int length=w-4;
+        int length=w-8;
         if(pick<2){
             if(y<top+height)length=length*(pick==0?6:8)/10;
             else {name="WIRE FRAME";sy+=height;}
@@ -168,17 +168,29 @@ static void roster_paint(DrNativeCpu* cpu,u32 j,int pick,int door,RosterTexture*
     roster_transfer(cpu,image,t->pixels,t->size,0);
     roster_transfer(cpu,palette,t->colors,512,0);
     u8 colors[512],pixels[DOOR_BYTES];
+    /* Leave eight entries for the original frame's RGB5A3 coverage at
+     * the rounded corners. Player panels keep their full palette. */
+    const unsigned shades=door?39:31;
     for(unsigned i=0;i<256;i++){
         unsigned r=i/36*31/5,g=i/6%6*31/5,b=i%6*31/5;
-        if(i>=216)r=g=b=(i-216)*31/39;
+        if(i>=216)r=g=b=(i-216)*31/shades;
         unsigned v=0x8000|(r<<10)|(g<<5)|b;
+        if(!door && i>=248)v=((i-248)<<12)|0xbbb;
         colors[2*i]=v>>8;colors[2*i+1]=v;
     }
     for(unsigned y=0;y<h;y++)for(unsigned x=0;x<w;x++){
+        const unsigned at=((y/4)*(w/8)+(x/8))*32+(y%4)*8+x%8;
+        unsigned dx=x<w/2?x:w-1-x,dy=y<h/2?y:h-1-y;
+        if(!door && (dx<2 || dy<2 || dx+dy<6)){
+            const u8* rgb=t->colors+2*t->pixels[at];
+            const unsigned v=(rgb[0]<<8)|rgb[1];
+            pixels[at]=(u8)((v&0x8000)?216+((v>>5)&31):248+(v>>12));
+            continue;
+        }
         int c=roster_rgb(pick,x,y,w,h,door),r=c>>16,g=(c>>8)&255,b=c&255;
-        int value=(abs(r-g)+abs(g-b)<30) ? 216+(r+g+b)*39/765 :
+        int value=(abs(r-g)+abs(g-b)<30) ? 216+(r+g+b)*shades/765 :
             (r+25)/51*36+(g+25)/51*6+(b+25)/51;
-        pixels[((y/4)*(w/8)+(x/8))*32+(y%4)*8+x%8]=(u8)value;
+        pixels[at]=(u8)value;
     }
     roster_transfer(cpu,image,pixels,t->size,1);
     roster_transfer(cpu,palette,colors,512,1);

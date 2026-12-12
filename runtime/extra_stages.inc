@@ -218,7 +218,9 @@ static void stage_toggle(DrNativeCpu* cpu) {
     }
     stage_page.active=show;
     stage_page.reset_preview=!show;
-    dr_native_store8(cpu,STAGE_HOVER,30,cpu->work);
+    const u32 hover=stage_byte(cpu,STAGE_HOVER);
+    if (hover>=30 || !stage_byte(cpu,STAGE_LIST+28*hover+8))
+        dr_native_store8(cpu,STAGE_HOVER,30,cpu->work);
 }
 
 void melee_stage_enter(DrNativeCpu* cpu) {
@@ -258,8 +260,20 @@ void melee_stage_exit(DrNativeCpu* cpu) {
 }
 
 void melee_stage_name(DrNativeCpu* cpu, u32 gobj) {
+    const u32 user=word(cpu,gobj+GOBJ_USER_DATA);
+    /* The stock callback rebuilds its label only on a change of slot.
+     * Retire the old label even when Z leaves the cursor on the same
+     * index. Keep the cursor itself so the next confirmation agrees. */
+    if (stage_byte(cpu,0x80479d30)==2 && !stage_byte(cpu,STAGE_LOADING) &&
+        (word(cpu,STAGE_TRIGGER)&0x10) && valid(cpu,user,8) &&
+        (word(cpu,user)&0xffff)<2 && gcnllr_title_mod_enabled("title.extra-stages")) {
+        stage_visibility(cpu,camera(cpu,gobj),1);
+        dr_native_store16(cpu,user,31,cpu->work);
+        dr_native_store16(cpu,user+2,1,cpu->work);
+        return;
+    }
     if (!stage_page.active) return;
-    const u32 slot=word(cpu,word(cpu,gobj+GOBJ_USER_DATA))>>16;
+    const u32 slot=word(cpu,user)>>16;
     if (slot>=STAGE_COUNT || stage_page.slots[slot].name_data || slot!=stage_byte(cpu,STAGE_HOVER)) return;
     const u32 j=word(cpu,word(cpu,camera(cpu,gobj)+16)+16);
     const u32 image=word(cpu,stage_texture(cpu,j,0)+0x58), data=word(cpu,image);
@@ -299,6 +313,12 @@ void melee_stage_preview(DrNativeCpu* cpu, u32 gobj) {
     if (word(cpu,user+4)==19) dr_native_store32(cpu,user+4,20,cpu->work);
     stage_set_float(cpu,root+JOBJ_TRANSLATE,100.f);
     dr_native_store32(cpu,root+20,word(cpu,root+20)|64u,cpu->work);
+}
+
+int melee_stage_vs_snag(DrNativeCpu* cpu) {
+    /* Ground_801C0754 sets stage_info.grkind before loading trophies. */
+    return stage_byte(cpu,0x80479d30)==2 && word(cpu,0x8049e6c8+0x88)==0x26 &&
+           gcnllr_title_mod_enabled("title.extra-stages");
 }
 
 /* These single-player maps generally have just marker 0. Let the game
