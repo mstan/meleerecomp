@@ -6057,6 +6057,7 @@
     ],
     "version": 1
   },
+  "renderer_recipe_variant": "retail-frame-packets",
   "target": {
     "disc_id": "GALE01",
     "disc_sha256": "0de05981a34156b9cedcef73c73d4244ac05cf6149ab3c9cfed917698819e464",
