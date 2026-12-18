@@ -1,5 +1,22 @@
 # Super Smash Bros. Melee
 
+> [!WARNING]
+> **Early preview — playtesters wanted**
+>
+> This game boots and appears to run well, but hasn’t been tested from start to finish.
+>
+> We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
+
+![Super Smash Bros. Melee gameplay](docs/preview/01-rainbow-cruise.jpg)
+
+<a href="docs/preview/02-great-bay.jpg"><img src="docs/preview/02-great-bay.jpg" width="49%" alt="Super Smash Bros. Melee — great bay"></a> <a href="docs/preview/03-a-widescreen-match.jpg"><img src="docs/preview/03-a-widescreen-match.jpg" width="49%" alt="Super Smash Bros. Melee — a widescreen match"></a>
+
+## Extra fighters and stages
+
+In **Mods**, enable **Extra VS fighters** and **Extra VS stages**. Press **Z** on the VS roster to pick either Wire Frame, Master Hand, Crazy Hand or Giga Bowser. Press **Z** on the stage grid for Race to the Finish, Snag the Trophies and all 25 Target Test arenas.
+
+## Getting started
+
 USA v1.02 (GALE01 revision2), using the pinned gcnllr engine and its shared
 recomp-ui launcher, native producer and runtime. This repository holds title
 data and bindings; reusable mechanisms remain in the engine/shared cores.
@@ -35,3 +52,13 @@ python gcnllr/tools/title.py --title title.json annotations --work-root WORK --c
 Original project material is MIT. Third-party dependencies retain their own
 licenses and notices. No retail images, firmware, generated guest code or saves
 are committed here.
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
