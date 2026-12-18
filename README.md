@@ -7,9 +7,9 @@
 >
 > We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
 
-![Super Smash Bros. Melee gameplay](docs/preview/01-rainbow-cruise.jpg)
+![Super Smash Bros. Melee gameplay](docs/preview/01-giga-bowser-and-master-hand.jpg)
 
-<a href="docs/preview/02-great-bay.jpg"><img src="docs/preview/02-great-bay.jpg" width="49%" alt="Super Smash Bros. Melee — great bay"></a> <a href="docs/preview/03-a-widescreen-match.jpg"><img src="docs/preview/03-a-widescreen-match.jpg" width="49%" alt="Super Smash Bros. Melee — a widescreen match"></a>
+<a href="docs/preview/02-extra-stage-select.jpg"><img src="docs/preview/02-extra-stage-select.jpg" width="49%" alt="Super Smash Bros. Melee — extra stage select"></a> <a href="docs/preview/03-race-to-the-finish.jpg"><img src="docs/preview/03-race-to-the-finish.jpg" width="49%" alt="Super Smash Bros. Melee — race to the finish"></a>
 
 ## Extra fighters and stages
 
