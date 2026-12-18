@@ -7,6 +7,9 @@
 >
 > We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
 
+> [!NOTE]
+> This bare-bones version of Melee is a byproduct of work on [gcnllr](https://github.com/mstan/gcnllr), a general-purpose GameCube recompiler. If you want a more fully featured PC port, check out other projects dedicated to Melee.
+
 ![Super Smash Bros. Melee gameplay](docs/preview/01-giga-bowser-and-master-hand.jpg)
 
 <a href="docs/preview/02-extra-stage-select.jpg"><img src="docs/preview/02-extra-stage-select.jpg" width="49%" alt="Super Smash Bros. Melee — extra stage select"></a> <a href="docs/preview/03-race-to-the-finish.jpg"><img src="docs/preview/03-race-to-the-finish.jpg" width="49%" alt="Super Smash Bros. Melee — race to the finish"></a>
